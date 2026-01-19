@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "author": "Uri Shaked",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 76.8,
+      "left": 4.84,
+      "attrs": { "flashSize": "4", "psramSize": "0" }
+    },
+    { "type": "board-ssd1306", "id": "oled1", "top": 185.54, "left": 221.03, "attrs": {} },
+    {
+      "type": "board-ds18b20",
+      "id": "temp1",
+      "top": 334.87,
+      "left": 42.48,
+      "attrs": { "deviceId": "28FF6789AB000001", "temperature": "95" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnBrew",
+      "top": -166.6,
+      "left": -192,
+      "attrs": { "color": "green", "label": "BREW" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnSteam",
+      "top": -166.6,
+      "left": -86.4,
+      "attrs": { "color": "orange", "label": "STEAM" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnWater",
+      "top": -166.6,
+      "left": 9.6,
+      "attrs": { "color": "blue", "label": "WATER" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rBrew",
+      "top": -14.4,
+      "left": -192.55,
+      "rotate": 90,
+      "attrs": { "value": "47000" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rSteam",
+      "top": -14.4,
+      "left": -86.95,
+      "rotate": 90,
+      "attrs": { "value": "47000" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rWater",
+      "top": -14.4,
+      "left": 28.25,
+      "rotate": 90,
+      "attrs": { "value": "47000" }
+    },
+    {
+      "type": "wokwi-hx711",
+      "id": "hx711",
+      "top": 261.8,
+      "left": -256.6,
+      "attrs": { "type": "5kg" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "oled1:SCL", "esp:22", "green", [ "h-20", "v-40" ] ],
+    [ "oled1:SDA", "esp:21", "blue", [ "h-30", "v-50" ] ],
+    [ "oled1:GND", "esp:GND.2", "black", [ "h-40", "v-60" ] ],
+    [ "oled1:VCC", "esp:3V3", "red", [ "h-50", "v-70" ] ],
+    [ "temp1:VCC", "esp:3V3", "red", [ "v-60", "h80" ] ],
+    [ "temp1:GND", "esp:GND.1", "black", [ "v-70", "h90" ] ],
+    [ "temp1:DQ", "esp:16", "orange", [ "v-80", "h100" ] ],
+    [ "btnBrew:1.l", "esp:34", "green", [ "v60", "h-60" ] ],
+    [ "btnBrew:2.l", "esp:3V3", "red", [ "v70", "h-50" ] ],
+    [ "rBrew:1", "esp:GND.3", "black", [ "v-30", "h-200", "v280" ] ],
+    [ "rBrew:2", "btnBrew:1.r", "green", [ "v0" ] ],
+    [ "btnSteam:1.l", "esp:35", "orange", [ "v50", "h-20" ] ],
+    [ "btnSteam:2.l", "esp:3V3", "red", [ "v60", "h-10" ] ],
+    [ "rSteam:1", "esp:GND.3", "black", [ "v-20", "h-150", "v270" ] ],
+    [ "rSteam:2", "btnSteam:1.r", "orange", [ "v0" ] ],
+    [ "btnWater:1.l", "esp:VP", "blue", [ "v40", "h20" ] ],
+    [ "btnWater:2.l", "esp:3V3", "red", [ "v50", "h30" ] ],
+    [ "rWater:1", "esp:GND.3", "black", [ "v-10", "h-100", "v260" ] ],
+    [ "rWater:2", "btnWater:1.r", "blue", [ "v0" ] ],
+    [ "hx711:VCC", "esp:3V3", "red", [ "h20", "v-80" ] ],
+    [ "hx711:GND", "esp:GND.1", "black", [ "h30", "v-90" ] ],
+    [ "hx711:DT", "esp:32", "purple", [ "h40", "v-100" ] ],
+    [ "hx711:SCK", "esp:33", "yellow", [ "h50", "v-110" ] ]
+  ],
+  "dependencies": {}
+}

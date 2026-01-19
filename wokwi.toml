@@ -1,0 +1,6 @@
+[wokwi]
+version = 1
+firmware = '.pio/build/esp32_wokwi/flasher_args.json'
+elf = '.pio/build/esp32_wokwi/firmware.elf'
+[net]
+gateway="ws://localhost:9011"
