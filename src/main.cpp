@@ -214,6 +214,15 @@ double temperature, pidOutput;
 bool steamON = false;
 bool steamFirstON = false;
 
+// Steam auto-refill state tracking
+bool steamModeWasActive = false;
+bool steamReachedTargetTemp = false;
+double steamMinTempDuringSession = 200.0;
+bool steamAutoRefillActive = false;
+unsigned long steamRefillStartTime = 0;
+bool steamAutoRefillEnabled = false;
+double steamAutoRefillDuration = STEAM_AUTO_REFILL_DURATION;
+
 PID bPID(&temperature, &pidOutput, &setpoint, aggKp, aggKi, aggKd, 1, DIRECT);
 
 #include "brewHandler.h"
@@ -446,6 +455,13 @@ void handleMachineState() {
             if (steamON) {
                 machineState = kSteam;
 
+                // Reset tracking variables when steam mode is enabled
+                if (!steamModeWasActive) {
+                    steamReachedTargetTemp = false;
+                    steamMinTempDuringSession = 200.0; // High value so any real temp will be lower
+                    steamModeWasActive = true;
+                }
+
                 if (standbyModeOn) {
                     resetStandbyTimer(machineState);
                 }
@@ -552,7 +568,34 @@ void handleMachineState() {
             break;
 
         case kSteam:
+            // Monitor temperature during steam mode
+            // Check if temperature reaches near steam setpoint
+            if (temperature >= (steamSetpoint - 3.0)) {
+                steamReachedTargetTemp = true;
+            }
+
+            // Continuously track minimum temperature
+            if (temperature < steamMinTempDuringSession) {
+                steamMinTempDuringSession = temperature;
+            }
+
             if (!steamON) {
+                // Steam mode is being disabled - check if refill is needed
+                if (steamAutoRefillEnabled && steamReachedTargetTemp) {
+                    const double maxTempDrop = steamSetpoint - steamMinTempDuringSession;
+                    if (maxTempDrop > 5.0) {
+                        // Trigger auto-refill
+                        steamAutoRefillActive = true;
+                        steamRefillStartTime = millis();
+                        LOGF(INFO, "Steam auto-refill triggered: max temp drop was %.1f°C", maxTempDrop);
+                    }
+                }
+
+                // Reset tracking variables
+                steamReachedTargetTemp = false;
+                steamMinTempDuringSession = 200.0;
+                steamModeWasActive = false;
+
                 machineState = kPidNormal;
             }
 
@@ -1380,6 +1423,17 @@ void loopPid() {
 
     updateStandbyTimer();
     handleMachineState();
+    // Handle steam auto-refill timer
+    if (steamAutoRefillActive) {
+        const unsigned long elapsedTime = millis() - steamRefillStartTime;
+        if (elapsedTime >= static_cast<unsigned long>(steamAutoRefillDuration * 1000)) {
+            // Refill duration completed, stop the refill
+            steamAutoRefillActive = false;
+            steamRefillStartTime = 0;
+            LOG(INFO, "Steam auto-refill completed");
+        }
+    }
+
     hotWaterHandler();
     valveSafetyShutdownCheck();
     testTimer();

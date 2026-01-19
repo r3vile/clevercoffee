@@ -4,6 +4,9 @@
  * @brief Handler for digital hot water switch
  */
 
+// Forward declarations for steam auto-refill
+extern bool steamAutoRefillActive;
+
 uint8_t currStateHotWaterSwitch;
 
 MachineState lastMachineStateHotWaterDebug = kInit;
@@ -227,20 +230,36 @@ inline bool hotWaterHandler() {
     switch (currHotWaterState) {
         case kHotWaterIdle: // waiting step for hot water switch turning on
 
+            // Check for auto-refill activation
+            if (steamAutoRefillActive && currHotWaterSwitchState == kHotWaterSwitchIdle) {
+                // Trigger pump start for auto-refill
+                currHotWaterSwitchState = kHotWaterSwitchShortPressed;
+                hotWaterStateDebug = "on-auto-refill";
+            }
+
             if (currHotWaterSwitchState == kHotWaterSwitchShortPressed) {
                 pumpRelay->on();
                 pumpStartingTime = millis();
                 currHotWaterState = kHotWaterRunning;
                 currPumpOnTime = 0;           // reset currPumpOnTime
                 LOG(INFO, "Hot water pump started");
-                hotWaterStateDebug = "on-sw"; // turned on due to switch input
+                if (hotWaterStateDebug != "on-auto-refill") {
+                    hotWaterStateDebug = "on-sw"; // turned on due to switch input
+                }
                 debugHotWaterState(hotWaterStateDebug);
             }
 
             break;
 
         case kHotWaterRunning:
-            if (currHotWaterSwitchState == kHotWaterSwitchIdle && !checkBrewStates()) { // switch turned off and not in brew or flush
+            // Check if auto-refill should stop
+            if (steamAutoRefillActive == false && hotWaterStateDebug == "on-auto-refill") {
+                // Auto-refill was stopped, turn off pump
+                currHotWaterState = kHotWaterStopped;
+                hotWaterStateDebug = "off-auto-refill";
+                debugHotWaterState(hotWaterStateDebug);
+            }
+            else if (currHotWaterSwitchState == kHotWaterSwitchIdle && !checkBrewStates()) { // switch turned off and not in brew or flush
                 currHotWaterState = kHotWaterStopped;
                 hotWaterStateDebug = "off-sw";
                 debugHotWaterState(hotWaterStateDebug);
