@@ -27,6 +27,8 @@ class Config {
         bool begin() {
             if (!LittleFS.begin(true)) {
                 LOG(ERROR, "Failed to initialize LittleFS");
+                LOG(WARNING, "Creating in-memory defaults (changes won't persist)");
+                createDefaults();
                 return false;
             }
 
@@ -234,16 +236,16 @@ class Config {
         void initializeConfigDefs() {
             _configDefs.clear();
 
-            // PID general
-            _configDefs.emplace("pid.enabled", ConfigDef::forBool(false));
+            // PID general (Wokwi defaults from user config)
+            _configDefs.emplace("pid.enabled", ConfigDef::forBool(true));
             _configDefs.emplace("pid.use_ponm", ConfigDef::forBool(false));
-            _configDefs.emplace("pid.ema_factor", ConfigDef::forDouble(EMA_FACTOR, PID_EMA_FACTOR_MIN, PID_EMA_FACTOR_MAX));
+            _configDefs.emplace("pid.ema_factor", ConfigDef::forDouble(0.6, PID_EMA_FACTOR_MIN, PID_EMA_FACTOR_MAX));
 
-            // PID regular
-            _configDefs.emplace("pid.regular.kp", ConfigDef::forDouble(AGGKP, PID_KP_REGULAR_MIN, PID_KP_REGULAR_MAX));
-            _configDefs.emplace("pid.regular.tn", ConfigDef::forDouble(AGGTN, PID_TN_REGULAR_MIN, PID_TN_REGULAR_MAX));
-            _configDefs.emplace("pid.regular.tv", ConfigDef::forDouble(AGGTV, PID_TV_REGULAR_MIN, PID_TV_REGULAR_MAX));
-            _configDefs.emplace("pid.regular.i_max", ConfigDef::forDouble(AGGIMAX, PID_I_MAX_REGULAR_MIN, PID_I_MAX_REGULAR_MAX));
+            // PID regular (Wokwi defaults from user config)
+            _configDefs.emplace("pid.regular.kp", ConfigDef::forDouble(62, PID_KP_REGULAR_MIN, PID_KP_REGULAR_MAX));
+            _configDefs.emplace("pid.regular.tn", ConfigDef::forDouble(52, PID_TN_REGULAR_MIN, PID_TN_REGULAR_MAX));
+            _configDefs.emplace("pid.regular.tv", ConfigDef::forDouble(11.5, PID_TV_REGULAR_MIN, PID_TV_REGULAR_MAX));
+            _configDefs.emplace("pid.regular.i_max", ConfigDef::forDouble(55, PID_I_MAX_REGULAR_MIN, PID_I_MAX_REGULAR_MAX));
 
             // PID brew detection
             _configDefs.emplace("pid.bd.enabled", ConfigDef::forBool(false));
@@ -254,21 +256,21 @@ class Config {
             // PID steam
             _configDefs.emplace("pid.steam.kp", ConfigDef::forDouble(STEAMKP, PID_KP_STEAM_MIN, PID_KP_STEAM_MAX));
 
-            // Brew settings
-            _configDefs.emplace("brew.setpoint", ConfigDef::forDouble(SETPOINT, BREW_SETPOINT_MIN, BREW_SETPOINT_MAX));
-            _configDefs.emplace("brew.temp_offset", ConfigDef::forDouble(TEMPOFFSET, BREW_TEMP_OFFSET_MIN, BREW_TEMP_OFFSET_MAX));
-            _configDefs.emplace("brew.pid_delay", ConfigDef::forDouble(BREW_PID_DELAY, BREW_PID_DELAY_MIN, BREW_PID_DELAY_MAX));
-            _configDefs.emplace("brew.mode", ConfigDef::forInt(0, 0, 2));
+            // Brew settings (Wokwi defaults from user config)
+            _configDefs.emplace("brew.setpoint", ConfigDef::forDouble(95, BREW_SETPOINT_MIN, BREW_SETPOINT_MAX));
+            _configDefs.emplace("brew.temp_offset", ConfigDef::forDouble(0, BREW_TEMP_OFFSET_MIN, BREW_TEMP_OFFSET_MAX));
+            _configDefs.emplace("brew.pid_delay", ConfigDef::forDouble(10, BREW_PID_DELAY_MIN, BREW_PID_DELAY_MAX));
+            _configDefs.emplace("brew.mode", ConfigDef::forInt(1, 0, 2));
             _configDefs.emplace("brew.by_time.enabled", ConfigDef::forBool(false));
-            _configDefs.emplace("brew.by_time.target_time", ConfigDef::forDouble(TARGET_BREW_TIME, TARGET_BREW_TIME_MIN, TARGET_BREW_TIME_MAX));
-            _configDefs.emplace("brew.by_weight.enabled", ConfigDef::forBool(false));
-            _configDefs.emplace("brew.by_weight.target_weight", ConfigDef::forDouble(TARGET_BREW_WEIGHT, TARGET_BREW_WEIGHT_MIN, TARGET_BREW_WEIGHT_MAX));
+            _configDefs.emplace("brew.by_time.target_time", ConfigDef::forDouble(25, TARGET_BREW_TIME_MIN, TARGET_BREW_TIME_MAX));
+            _configDefs.emplace("brew.by_weight.enabled", ConfigDef::forBool(true));
+            _configDefs.emplace("brew.by_weight.target_weight", ConfigDef::forDouble(36, TARGET_BREW_WEIGHT_MIN, TARGET_BREW_WEIGHT_MAX));
             _configDefs.emplace("brew.by_weight.auto_tare", ConfigDef::forBool(false));
 
-            // Pre-infusion
-            _configDefs.emplace("brew.pre_infusion.enabled", ConfigDef::forBool(false));
-            _configDefs.emplace("brew.pre_infusion.time", ConfigDef::forDouble(PRE_INFUSION_TIME, PRE_INFUSION_TIME_MIN, PRE_INFUSION_TIME_MAX));
-            _configDefs.emplace("brew.pre_infusion.pause", ConfigDef::forDouble(PRE_INFUSION_PAUSE_TIME, PRE_INFUSION_PAUSE_MIN, PRE_INFUSION_PAUSE_MAX));
+            // Pre-infusion (Wokwi defaults from user config)
+            _configDefs.emplace("brew.pre_infusion.enabled", ConfigDef::forBool(true));
+            _configDefs.emplace("brew.pre_infusion.time", ConfigDef::forDouble(2, PRE_INFUSION_TIME_MIN, PRE_INFUSION_TIME_MAX));
+            _configDefs.emplace("brew.pre_infusion.pause", ConfigDef::forDouble(5, PRE_INFUSION_PAUSE_MIN, PRE_INFUSION_PAUSE_MAX));
 
             // Steam
             _configDefs.emplace("steam.setpoint", ConfigDef::forDouble(STEAMSETPOINT, STEAM_SETPOINT_MIN, STEAM_SETPOINT_MAX));
@@ -280,9 +282,9 @@ class Config {
             _configDefs.emplace("backflush.fill_time", ConfigDef::forDouble(BACKFLUSH_FILL_TIME, BACKFLUSH_FILL_TIME_MIN, BACKFLUSH_FILL_TIME_MAX));
             _configDefs.emplace("backflush.flush_time", ConfigDef::forDouble(BACKFLUSH_FLUSH_TIME, BACKFLUSH_FLUSH_TIME_MIN, BACKFLUSH_FLUSH_TIME_MAX));
 
-            // Standby
-            _configDefs.emplace("standby.enabled", ConfigDef::forBool(false));
-            _configDefs.emplace("standby.time", ConfigDef::forDouble(STANDBY_MODE_TIME, STANDBY_MODE_TIME_MIN, STANDBY_MODE_TIME_MAX));
+            // Standby (Wokwi defaults from user config)
+            _configDefs.emplace("standby.enabled", ConfigDef::forBool(true));
+            _configDefs.emplace("standby.time", ConfigDef::forDouble(35, STANDBY_MODE_TIME_MIN, STANDBY_MODE_TIME_MAX));
 
             // MQTT
             _configDefs.emplace("mqtt.enabled", ConfigDef::forBool(false));
@@ -294,8 +296,8 @@ class Config {
             _configDefs.emplace("mqtt.hassio.enabled", ConfigDef::forBool(false));
             _configDefs.emplace("mqtt.hassio.prefix", ConfigDef::forString(MQTT_HASSIO_PREFIX, MQTT_HASSIO_PREFIX_MAX_LENGTH));
 
-            // System
-            _configDefs.emplace("system.hostname", ConfigDef::forString(HOSTNAME, HOSTNAME_MAX_LENGTH));
+            // System (Wokwi defaults - offline mode enabled to skip WiFi)
+            _configDefs.emplace("system.hostname", ConfigDef::forString("silvia", HOSTNAME_MAX_LENGTH));
             _configDefs.emplace("system.ota_password", ConfigDef::forString(OTAPASS, PASSWORD_MAX_LENGTH));
             _configDefs.emplace("system.offline_mode", ConfigDef::forBool(false));
             _configDefs.emplace("system.log_level", ConfigDef::forInt(static_cast<int>(Logger::Level::INFO), 0, 5));
@@ -307,22 +309,22 @@ class Config {
             _configDefs.emplace("system.timing_debug.enabled", ConfigDef::forBool(false));
             _configDefs.emplace("system.showdisplay.enabled", ConfigDef::forBool(true));
 
-            // Display
-            _configDefs.emplace("display.template", ConfigDef::forInt(0, 0, 4));
+            // Display (Wokwi defaults from user config)
+            _configDefs.emplace("display.template", ConfigDef::forInt(1, 0, 4));  // 1 = Minimal
             _configDefs.emplace("display.inverted", ConfigDef::forBool(false));
-            _configDefs.emplace("display.language", ConfigDef::forInt(1, 0, 2));
-            _configDefs.emplace("display.fullscreen_brew_timer", ConfigDef::forBool(false));
+            _configDefs.emplace("display.language", ConfigDef::forInt(0, 0, 2));
+            _configDefs.emplace("display.fullscreen_brew_timer", ConfigDef::forBool(false));  // Disabled for minimal template
             _configDefs.emplace("display.blescale_brew_timer", ConfigDef::forBool(false));
-            _configDefs.emplace("display.fullscreen_manual_flush_timer", ConfigDef::forBool(false));
-            _configDefs.emplace("display.fullscreen_hot_water_timer", ConfigDef::forBool(false));
+            _configDefs.emplace("display.fullscreen_manual_flush_timer", ConfigDef::forBool(false));  // Disabled for minimal template
+            _configDefs.emplace("display.fullscreen_hot_water_timer", ConfigDef::forBool(false));  // Disabled for minimal template
             _configDefs.emplace("display.post_brew_timer_duration", ConfigDef::forDouble(POST_BREW_TIMER_DURATION, POST_BREW_TIMER_DURATION_MIN, POST_BREW_TIMER_DURATION_MAX));
             _configDefs.emplace("display.heating_logo", ConfigDef::forBool(true));
-            _configDefs.emplace("display.blinking.mode", ConfigDef::forInt(1, 0, 2));
+            _configDefs.emplace("display.blinking.mode", ConfigDef::forInt(0, 0, 2));  // 0 = Off
             _configDefs.emplace("display.blinking.delta", ConfigDef::forDouble(BLINKING_DELTA, BLINKING_DELTA_MIN, BLINKING_DELTA_MAX));
 
             // Hardware - OLED
             _configDefs.emplace("hardware.oled.enabled", ConfigDef::forBool(true));
-            _configDefs.emplace("hardware.oled.type", ConfigDef::forInt(0, 0, 1));
+            _configDefs.emplace("hardware.oled.type", ConfigDef::forInt(1, 0, 1));
             _configDefs.emplace("hardware.oled.address", ConfigDef::forInt(0, 0, 1));
 
             // Hardware - Relays
@@ -330,18 +332,18 @@ class Config {
             _configDefs.emplace("hardware.relays.valve.trigger_type", ConfigDef::forInt(Relay::HIGH_TRIGGER, 0, 1));
             _configDefs.emplace("hardware.relays.pump.trigger_type", ConfigDef::forInt(Relay::HIGH_TRIGGER, 0, 1));
 
-            // Hardware - Switches
-            _configDefs.emplace("hardware.switches.brew.enabled", ConfigDef::forBool(false));
-            _configDefs.emplace("hardware.switches.brew.type", ConfigDef::forInt(Switch::TOGGLE, 0, 2));
+            // Hardware - Switches (Wokwi simulation defaults)
+            _configDefs.emplace("hardware.switches.brew.enabled", ConfigDef::forBool(true));
+            _configDefs.emplace("hardware.switches.brew.type", ConfigDef::forInt(Switch::MOMENTARY, 0, 2));
             _configDefs.emplace("hardware.switches.brew.mode", ConfigDef::forInt(Switch::NORMALLY_OPEN, 0, 1));
-            _configDefs.emplace("hardware.switches.steam.enabled", ConfigDef::forBool(false));
-            _configDefs.emplace("hardware.switches.steam.type", ConfigDef::forInt(Switch::TOGGLE, 0, 2));
+            _configDefs.emplace("hardware.switches.steam.enabled", ConfigDef::forBool(true));
+            _configDefs.emplace("hardware.switches.steam.type", ConfigDef::forInt(Switch::MOMENTARY, 0, 2));
             _configDefs.emplace("hardware.switches.steam.mode", ConfigDef::forInt(Switch::NORMALLY_OPEN, 0, 1));
             _configDefs.emplace("hardware.switches.power.enabled", ConfigDef::forBool(false));
-            _configDefs.emplace("hardware.switches.power.type", ConfigDef::forInt(Switch::TOGGLE, 0, 2));
+            _configDefs.emplace("hardware.switches.power.type", ConfigDef::forInt(Switch::MOMENTARY, 0, 2));
             _configDefs.emplace("hardware.switches.power.mode", ConfigDef::forInt(Switch::NORMALLY_OPEN, 0, 1));
-            _configDefs.emplace("hardware.switches.hot_water.enabled", ConfigDef::forBool(false));
-            _configDefs.emplace("hardware.switches.hot_water.type", ConfigDef::forInt(Switch::TOGGLE, 0, 2));
+            _configDefs.emplace("hardware.switches.hot_water.enabled", ConfigDef::forBool(true));
+            _configDefs.emplace("hardware.switches.hot_water.type", ConfigDef::forInt(Switch::MOMENTARY, 0, 2));
             _configDefs.emplace("hardware.switches.hot_water.mode", ConfigDef::forInt(Switch::NORMALLY_OPEN, 0, 1));
 
             // Hardware - LEDs
@@ -353,15 +355,15 @@ class Config {
             _configDefs.emplace("hardware.leds.steam.inverted", ConfigDef::forBool(false));
 
             // Hardware - Sensors
-            _configDefs.emplace("hardware.sensors.temperature.type", ConfigDef::forInt(0, 0, 1));
+            _configDefs.emplace("hardware.sensors.temperature.type", ConfigDef::forInt(1, 0, 1));  // 1 = Dallas DS18B20 (for Wokwi compatibility)
             _configDefs.emplace("hardware.sensors.pressure.enabled", ConfigDef::forBool(false));
             _configDefs.emplace("hardware.sensors.watertank.enabled", ConfigDef::forBool(false));
             _configDefs.emplace("hardware.sensors.watertank.mode", ConfigDef::forInt(Switch::NORMALLY_CLOSED, 0, 1));
 
             // Scale
-            _configDefs.emplace("hardware.sensors.scale.enabled", ConfigDef::forBool(false));
+            _configDefs.emplace("hardware.sensors.scale.enabled", ConfigDef::forBool(true));  // Enabled for Wokwi
             _configDefs.emplace("hardware.sensors.scale.samples", ConfigDef::forInt(SCALE_SAMPLES, 1, 20));
-            _configDefs.emplace("hardware.sensors.scale.type", ConfigDef::forInt(0, 0, 5));
+            _configDefs.emplace("hardware.sensors.scale.type", ConfigDef::forInt(1, 0, 5));  // 1 = HX711 (1 load cell)
             _configDefs.emplace("hardware.sensors.scale.calibration", ConfigDef::forDouble(SCALE_CALIBRATION_FACTOR, SCALE_CALIBRATION_MIN, SCALE_CALIBRATION_MAX));
             _configDefs.emplace("hardware.sensors.scale.calibration2", ConfigDef::forDouble(SCALE_CALIBRATION_FACTOR, SCALE_CALIBRATION_MIN, SCALE_CALIBRATION_MAX));
             _configDefs.emplace("hardware.sensors.scale.known_weight", ConfigDef::forDouble(SCALE_KNOWN_WEIGHT, SCALE_KNOWN_WEIGHT_MIN, SCALE_KNOWN_WEIGHT_MAX));

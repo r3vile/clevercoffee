@@ -836,6 +836,29 @@ inline std::vector<const char*> getMachineStateOptions() {
  * @brief Set up internal WiFi hardware
  */
 void wiFiSetup() {
+    // Always try Wokwi-GUEST first (for Wokwi simulation)
+    LOG(INFO, "Trying Wokwi-GUEST WiFi...");
+    WiFi.mode(WIFI_STA);
+    WiFi.begin("Wokwi-GUEST", "");
+
+    unsigned long start = millis();
+    while (WiFi.status() != WL_CONNECTED && millis() - start < 15000) {
+        delay(100);
+    }
+
+    if (WiFi.status() == WL_CONNECTED) {
+        LOGF(INFO, "Connected to Wokwi-GUEST! IP: %s", WiFi.localIP().toString().c_str());
+        if (u8g2 != nullptr) {
+            displayLogo(String("Wokwi-GUEST") + '\n' + WiFi.localIP().toString());
+            delay(1500);
+        }
+        return;
+    }
+
+    LOG(INFO, "Wokwi-GUEST not available, using WiFiManager...");
+    WiFi.disconnect(true);
+    delay(100);
+
     wm.setCleanConnect(true);
     wm.setConnectTimeout(10); // using 10s to connect to WLAN, 5s is sometimes too short!
     wm.setBreakAfterConfig(true);
