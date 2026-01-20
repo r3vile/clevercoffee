@@ -252,14 +252,15 @@ inline bool hotWaterHandler() {
             break;
 
         case kHotWaterRunning:
-            // Check if auto-refill should stop
+            // Check if auto-refill should stop (timer expired in main.cpp sets steamAutoRefillActive = false)
             if (steamAutoRefillActive == false && hotWaterStateDebug == "on-auto-refill") {
                 // Auto-refill was stopped, turn off pump
                 currHotWaterState = kHotWaterStopped;
                 hotWaterStateDebug = "off-auto-refill";
                 debugHotWaterState(hotWaterStateDebug);
             }
-            else if (currHotWaterSwitchState == kHotWaterSwitchIdle && !checkBrewStates()) { // switch turned off and not in brew or flush
+            // Only check switch state if NOT in auto-refill mode (otherwise switch being idle would prematurely stop the pump)
+            else if (hotWaterStateDebug != "on-auto-refill" && currHotWaterSwitchState == kHotWaterSwitchIdle && !checkBrewStates()) {
                 currHotWaterState = kHotWaterStopped;
                 hotWaterStateDebug = "off-sw";
                 debugHotWaterState(hotWaterStateDebug);

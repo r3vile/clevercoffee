@@ -211,21 +211,18 @@ inline void drawTemperatureDisplay() {
     // Determine display state
     bool isHeating = (setpoint - temperature > HEATING_THRESHOLD);
     bool isPidMode = (machineState == kPidNormal || machineState == kSteam);
-    bool showLogo = config.get<bool>("display.heating_logo") && isPidMode;
 
-    // Draw logo if enabled
-    if (showLogo) {
-        if (isHeating) {
-            // Calculate animation progress from isrCounter (0-999ms cycle)
-            // Map to 0.0-1.0 for smooth progressive reveal
-            float animationProgress = isrCounter / 1000.0f;
-            drawIcon(Heating_Logo, animationProgress);
-        } else if (machineState == kSteam) {
-            drawIcon(Steam_Logo);
-        } else {
-            drawIcon(Brew_Cup_Logo);
-        }
+    if (isHeating) {
+        // Calculate animation progress from isrCounter (0-999ms cycle)
+        // Map to 0.0-1.0 for smooth progressive reveal
+        float animationProgress = isrCounter / 1000.0f;
+        drawIcon(Heating_Logo, animationProgress);
+    } else if (machineState == kSteam) {
+        drawIcon(Steam_Logo);
+    } else {
+        drawIcon(Brew_Cup_Logo);
     }
+
 
     // Set font and prepare temperature string
     u8g2->setFont(u8g2_font_fub25_tn);
@@ -272,6 +269,11 @@ inline void drawTemperatureDisplay() {
  * @brief Send data to display - main entry point
  */
 inline void printScreen() {
+    // Handle special machine states (water tank empty, backflush, errors, etc.)
+    if (displayMachineState()) {
+        return;
+    }
+
     u8g2->clearBuffer();
 
     // Determine current display mode

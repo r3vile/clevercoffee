@@ -29,6 +29,12 @@ FILES_TO_COMPRESS = [
 FRONTEND_DIR = "frontend"
 DATA_DIR = "data"
 
+def clean_data_dir():
+    """Remove and recreate the data directory to ensure a clean build."""
+    if os.path.exists(DATA_DIR):
+        shutil.rmtree(DATA_DIR)
+    os.makedirs(DATA_DIR, exist_ok=True)
+
 def ensure_dir_exists(path):
     try:
         os.makedirs(path, exist_ok=True)
@@ -60,6 +66,7 @@ def copy_file(src_path, dest_path):
     return True
 
 def main():
+    clean_data_dir()
     compress_set = set(FILES_TO_COMPRESS)
     found_files = set()
 
