@@ -214,10 +214,11 @@ double temperature, pidOutput;
 bool steamON = false;
 bool steamFirstON = false;
 
-// Steam auto-refill state tracking
-bool steamModeWasActive = false;
-bool steamReachedTargetTemp = false;
-double steamMinTempDuringSession = 200.0;
+// Steam usage detection and auto-refill state tracking
+// Detects if steam was actually used (via unmonitored valve) by tracking temperature drop
+bool steamReachedOperatingTemp = false; // True if temperature reached operating range (near setpoint)
+double steamPeakTemp = 0.0;             // Highest temperature reached during steam session
+double steamMinTemp = 200.0;            // Lowest temperature during steam session (high initial value)
 bool steamAutoRefillActive = false;
 unsigned long steamRefillStartTime = 0;
 bool steamAutoRefillEnabled = false;
@@ -456,11 +457,12 @@ void handleMachineState() {
             if (steamON) {
                 machineState = kSteam;
 
-                // Reset tracking variables when steam mode is enabled
-                if (!steamModeWasActive) {
-                    steamReachedTargetTemp = false;
-                    steamMinTempDuringSession = 200.0; // High value so any real temp will be lower
-                    steamModeWasActive = true;
+                // Initialize steam usage tracking when entering steam mode
+                // Only initialize once per session (check if already tracking)
+                if (steamPeakTemp == 0.0 && steamMinTemp == 200.0) {
+                    steamReachedOperatingTemp = false;
+                    steamPeakTemp = temperature; // Start tracking from current temperature
+                    steamMinTemp = temperature;  // Initialize min to current temp
                 }
 
                 if (standbyModeOn) {
@@ -569,33 +571,41 @@ void handleMachineState() {
             break;
 
         case kSteam:
-            // Monitor temperature during steam mode
-            // Check if temperature reaches near steam setpoint
+            // Monitor temperature during steam mode to detect steam usage
+            // Steam usage is detected by temperature drop when user opens steam valve (not monitored)
+
+            // Check if temperature reached operating range (system was ready for steam)
             if (temperature >= (steamSetpoint - 3.0)) {
-                steamReachedTargetTemp = true;
+                steamReachedOperatingTemp = true;
             }
 
-            // Continuously track minimum temperature
-            if (temperature < steamMinTempDuringSession) {
-                steamMinTempDuringSession = temperature;
+            // Track peak temperature (highest point reached, indicates system was ready)
+            if (temperature > steamPeakTemp) {
+                steamPeakTemp = temperature;
+            }
+
+            // Track minimum temperature (lowest point, shows drop from peak if steam was used)
+            if (temperature < steamMinTemp) {
+                steamMinTemp = temperature;
             }
 
             if (!steamON) {
-                // Steam mode is being disabled - check if refill is needed
-                if (steamAutoRefillEnabled && steamReachedTargetTemp) {
-                    const double maxTempDrop = steamSetpoint - steamMinTempDuringSession;
-                    if (maxTempDrop > 5.0) {
-                        // Trigger auto-refill
+                // Steam mode is being disabled - check if steam was actually used
+                if (steamAutoRefillEnabled && steamReachedOperatingTemp) {
+                    // Calculate temperature drop from peak (actual drop that occurred)
+                    const double tempDrop = steamPeakTemp - steamMinTemp;
+                    if (tempDrop > 5.0) {
+                        // Significant temperature drop detected - steam was used via valve
                         steamAutoRefillActive = true;
                         steamRefillStartTime = millis();
-                        LOGF(INFO, "Steam auto-refill triggered: max temp drop was %.1f°C", maxTempDrop);
+                        LOGF(INFO, "Steam usage detected: temperature dropped %.1f°C from peak (%.1f°C to %.1f°C), triggering auto-refill", tempDrop, steamPeakTemp, steamMinTemp);
                     }
                 }
 
-                // Reset tracking variables
-                steamReachedTargetTemp = false;
-                steamMinTempDuringSession = 200.0;
-                steamModeWasActive = false;
+                // Reset tracking variables for next steam session
+                steamReachedOperatingTemp = false;
+                steamPeakTemp = 0.0;
+                steamMinTemp = 200.0;
 
                 machineState = kPidNormal;
             }
