@@ -14,8 +14,13 @@ inline unsigned long standbyModeRemainingTimeMillis = static_cast<long>(standbyM
 inline unsigned long standbyModeRemainingTimeDisplayOffMillis = TIME_TO_DISPLAY_OFF_MILLIS;
 inline unsigned long lastStandbyTimeMillis = standbyModeStartTimeMillis;
 inline unsigned long timeSinceStandbyMillis = 0;
+inline bool quickStandbyAfterBrewActive = false;
 
 inline unsigned long getStandbyTimeoutMillis() {
+    if (quickStandbyAfterBrewActive) {
+        return static_cast<unsigned long>(standbyModeQuickShutdownTime * 60 * 1000);
+    }
+
     return static_cast<unsigned long>(standbyModeTime * 60 * 1000);
 }
 
@@ -73,6 +78,7 @@ inline void resetStandbyTimer(const MachineState state) {
     standbyModeRemainingTimeDisplayOffMillis = TIME_TO_DISPLAY_OFF_MILLIS;
     standbyModeStartTimeMillis = millis();
 
-    LOGF(INFO, "Resetting standby timer to %i minutes", static_cast<int>(standbyModeTime));
+    const double activeTime = quickStandbyAfterBrewActive ? standbyModeQuickShutdownTime : standbyModeTime;
+    LOGF(INFO, "Resetting standby timer to %i minutes%s", static_cast<int>(activeTime), quickStandbyAfterBrewActive ? " (quick shutdown after brew)" : "");
     LOGF(DEBUG, "New machine state: %s", machinestateEnumToString(state));
 }

@@ -206,6 +206,7 @@ double brewPidDelay = BREW_PID_DELAY; // Time PID will be disabled after brew st
 
 bool standbyModeOn = false;
 double standbyModeTime = STANDBY_MODE_TIME;
+double standbyModeQuickShutdownTime = STANDBY_MODE_QUICK_SHUTDOWN_TIME;
 
 #include "standby.h"
 
@@ -512,6 +513,11 @@ void handleMachineState() {
         case kBrew:
             if (!brew()) {
                 machineState = kPidNormal;
+
+                if (standbyModeOn) {
+                    quickStandbyAfterBrewActive = true;
+                    resetStandbyTimer(machineState);
+                }
             }
 
             if (machineState != kBrew) {
@@ -802,6 +808,7 @@ void handleMachineState() {
                 }
 
                 if (machineState != kStandby) {
+                    quickStandbyAfterBrewActive = false;
                     MQTTReCnctCount = 0; // allow MQTT to try to reconnect if exiting standby
                 }
 

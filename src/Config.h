@@ -286,6 +286,7 @@ class Config {
             // Standby (Wokwi defaults from user config)
             _configDefs.emplace("standby.enabled", ConfigDef::forBool(true));
             _configDefs.emplace("standby.time", ConfigDef::forDouble(35, STANDBY_MODE_TIME_MIN, STANDBY_MODE_TIME_MAX));
+            _configDefs.emplace("standby.quickShutdownTime", ConfigDef::forDouble(STANDBY_MODE_QUICK_SHUTDOWN_TIME, STANDBY_MODE_QUICK_SHUTDOWN_TIME_MIN, STANDBY_MODE_QUICK_SHUTDOWN_TIME_MAX));
 
             // MQTT
             _configDefs.emplace("mqtt.enabled", ConfigDef::forBool(false));

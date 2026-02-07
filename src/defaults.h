@@ -36,6 +36,7 @@
 #define PRE_INFUSION_PAUSE_TIME  5.0               // pre-infusion pause time in seconds
 #define TARGET_BREW_WEIGHT       36.0              // Target weight in grams
 #define STANDBY_MODE_TIME        35.0              // Time in minutes until the heater is turned off
+#define STANDBY_MODE_QUICK_SHUTDOWN_TIME 5.0       // Time in minutes until the heater is turned off after a brew cycle
 #define BACKFLUSH_CYCLES         5                 // number of cycles the backflush should run
 #define BACKFLUSH_FILL_TIME      5.0               // time in seconds the pump is running during backflush
 #define BACKFLUSH_FLUSH_TIME     10.0              // time in seconds the 3-way valve is open during backflush
@@ -90,6 +91,8 @@
 #define PID_KP_STEAM_MAX              999.0
 #define STANDBY_MODE_TIME_MIN         1.0
 #define STANDBY_MODE_TIME_MAX         120.0
+#define STANDBY_MODE_QUICK_SHUTDOWN_TIME_MIN 1.0
+#define STANDBY_MODE_QUICK_SHUTDOWN_TIME_MAX 120.0
 #define BACKFLUSH_CYCLES_MIN          2
 #define BACKFLUSH_CYCLES_MAX          20
 #define BACKFLUSH_FILL_TIME_MIN       3.0

@@ -31,6 +31,7 @@ extern double backflushFillTime;
 extern double backflushFlushTime;
 extern bool standbyModeOn;
 extern double standbyModeTime;
+extern double standbyModeQuickShutdownTime;
 extern bool featureFullscreenBrewTimer;
 extern bool featureFullscreenManualFlushTimer;
 extern bool featureFullscreenHotWaterTimer;
@@ -554,6 +555,18 @@ void ParameterRegistry::initialize(Config& config) {
         STANDBY_MODE_TIME_MIN,
         STANDBY_MODE_TIME_MAX,
         "Time in minutes until the heater is turned off. Timer is reset by brew, manual flush, backflush and steam."
+    );
+
+    addNumericConfigParam<double>(
+        "standby.quickShutdownTime",
+        "Quick Standby Time",
+        kDouble,
+        sPowerSection,
+        803,
+        &standbyModeQuickShutdownTime,
+        STANDBY_MODE_QUICK_SHUTDOWN_TIME_MIN,
+        STANDBY_MODE_QUICK_SHUTDOWN_TIME_MAX,
+        "Time in minutes until the heater is turned off after a brew cycle. Once a brew is detected, this shorter timer is used instead of the regular standby time."
     );
 
     // Display Section
